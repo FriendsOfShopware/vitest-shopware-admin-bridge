@@ -138,10 +138,8 @@ for (const moduleName of administrationModules) {
 
 const services: ShopwareTestServices = {
     acl: { can: vi.fn() },
-    // Mirrors the static Feature API of the Administration, including the
-    // deprecation helpers added on trunk, so core code never calls a missing
-    // method on the mock (e.g. the Shopware.State getter guards itself with
-    // Feature.triggerDeprecationOrThrow()).
+    // Include the deprecation helpers used by Administration core code,
+    // such as the Shopware.State getter's triggerDeprecationOrThrow() guard.
     feature: {
         isActive: vi.fn(),
         isRegistered: vi.fn(),
@@ -150,6 +148,7 @@ const services: ShopwareTestServices = {
         init: vi.fn(),
         silence: vi.fn(),
         isSilenced: vi.fn(),
+        getSilencedMajors: vi.fn(),
         setSilenceCheck: vi.fn(),
         triggerDeprecationOrThrow: vi.fn(),
     },
@@ -171,6 +170,7 @@ function resetServiceDefaults(): void {
     services.feature.init.mockReset();
     services.feature.silence.mockReset().mockImplementation((_flag: string, callback: () => unknown) => callback());
     services.feature.isSilenced.mockReset().mockImplementation(() => false);
+    services.feature.getSilencedMajors.mockReset().mockImplementation(() => []);
     services.feature.setSilenceCheck.mockReset();
     // The bridge keeps deprecated facades such as Shopware.State usable, so the
     // guard records calls instead of warning or throwing. Tests can override it.

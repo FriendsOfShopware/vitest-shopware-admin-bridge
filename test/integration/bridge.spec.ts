@@ -87,6 +87,20 @@ describe('Shopware Vitest bridge', () => {
         });
     });
 
+    it('registers component extensions and overrides with the feature mock', async () => {
+        Shopware.Component.register('bridge-feature-base', {
+            template: '<span>Base</span>',
+        });
+        Shopware.Component.extend('bridge-feature-extension', 'bridge-feature-base', {});
+        Shopware.Component.override('bridge-feature-extension', {
+            computed: { bridgeOverrideApplied: () => true },
+        });
+
+        await expect(buildShopwareComponent('bridge-feature-extension')).resolves.toMatchObject({
+            computed: expect.objectContaining({ bridgeOverrideApplied: expect.any(Function) }),
+        });
+    });
+
     it('loads real Administration parents registered through directory imports', async () => {
         await loadShopwareComponent('sw-settings-index');
         await loadShopwareComponent('sw-media-upload-v2');
@@ -263,6 +277,10 @@ describe('Shopware Vitest bridge', () => {
         );
         expect(services.feature.silence('V6_8_0_0', () => 'silenced result')).toBe('silenced result');
         expect(services.feature.isSilenced('V6_8_0_0')).toBe(false);
+        expect(services.feature.getSilencedMajors()).toEqual([]);
+        services.feature.getSilencedMajors.mockReturnValue(['V6_8_0_0']);
+        resetShopwareTestState();
+        expect(services.feature.getSilencedMajors()).toEqual([]);
         expect(services.feature.isKnownMajor('V6_8_0_0')).toBe(true);
         expect(services.feature.isRegistered('FEATURE_NEXT')).toBe(false);
 
