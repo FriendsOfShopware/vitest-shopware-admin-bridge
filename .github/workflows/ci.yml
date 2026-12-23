@@ -38,7 +38,9 @@ jobs:
         run: npm run build
 
       - name: Inspect package tarball
-        run: npm pack --dry-run
+        run: |
+          npm pkg set version=0.0.0-ci
+          npm pack --dry-run
 
   integration:
     strategy:
