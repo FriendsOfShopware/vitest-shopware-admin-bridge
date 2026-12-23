@@ -51,7 +51,7 @@
         "@vitejs/plugin-vue": "^6.0.8",
         "@vue/test-utils": "2.4.6",
         "jiti": "^2.6.1",
-        "jsdom": "26.1.0",
+        "jsdom": "31.3.0",
         "pinia": "^2.3.1",
         "vue": "^3.5.13",
         "vue-i18n": "^11.4.16"
